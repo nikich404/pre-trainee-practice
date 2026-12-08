@@ -6,30 +6,33 @@ import (
 )
 
 var (
-	ErrNotFound    = errors.New("store: not found")
-	ErrInvalid     = errors.New("store: invalid")
-	ErrUnavailable = errors.New("store: unavailable") // not enough stock
+	ErrNotFound    = errors.New("not found")
+	ErrInvalid     = errors.New("invalid")
+	ErrUnavailable = errors.New("unavailable") // not enough stock
+	ErrConflict    = errors.New("conflict")
 )
 
 type Book struct {
-	ID         int
-	AuthorID   int
-	Title      string
-	Year       int
-	Genre      string
-	PriceCents int
-	Stock      int
+	ID         int    `json:"id"`
+	AuthorID   int    `json:"author_id"`
+	Title      string `json:"title"`
+	Year       int    `json:"year"`
+	Genre      string `json:"genre"`
+	PriceCents int    `json:"price_cents"`
+	Stock      int    `json:"stock"`
 }
 
 type ItemInput struct {
-	BookID int
-	Qty    int
+	BookID int `json:"book_id"`
+	Qty    int `json:"qty"`
 }
 
 type BookRepository interface {
 	Get(ctx context.Context, id int) (Book, error)
-	List(ctx context.Context, genre string) ([]Book, error) // empty genre = all
-	UpdateStock(ctx context.Context, id int, stock int) error
+	List(ctx context.Context, genre string, limit, offset int) ([]Book, int64, error)
+	Create(ctx context.Context, b Book) (Book, error)
+	Update(ctx context.Context, id int, b Book) (Book, error)
+	Delete(ctx context.Context, id int) error
 }
 
 type OrderRepository interface {
